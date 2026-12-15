@@ -20,11 +20,15 @@ def main() -> int:
     if LINE.strip() != LINE or "\n" in LINE or "\r" in LINE:
         print("entry must be exactly one clean line", file=sys.stderr)
         return 1
-    os.makedirs("/output", exist_ok=True)
-    with open("/output/entry.txt", "w", encoding="utf-8") as f:
-        f.write(LINE + "\n")
-    with open("/output/entry.txt", encoding="utf-8") as f:
-        back = f.read()
+    try:
+        os.makedirs("/output", exist_ok=True)
+        with open("/output/entry.txt", "w", encoding="utf-8") as f:
+            f.write(LINE + "\n")
+        with open("/output/entry.txt", encoding="utf-8") as f:
+            back = f.read()
+    except OSError as exc:
+        print(f"cannot write /output/entry.txt: {exc}", file=sys.stderr)
+        return 1
     if back != LINE + "\n":
         print("read-back mismatch", file=sys.stderr)
         return 1
